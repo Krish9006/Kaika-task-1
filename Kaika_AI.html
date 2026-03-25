@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kaika AI — Employee Experience Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black:      #0A0804;
+    --ink:        #1A1610;
+    --ink-deep:   #161208;
+    --gold:       #C8973A;
+    --gold-bright:#E8B04A;
+    --gold-dim:   #7A5A22;
+    --gold-lt:    #F5EDD0;
+    --cream:      #F5EDD8;
+    --cream-dark: #E8DCC4;
+    --white:      #FDFAF4;
+    --gray:       #8A8070;
+    --soft:       #3A3020;
+    --navy:       #0A0804;
+    --condensed:  'Barlow Condensed', sans-serif;
+    --serif:      'Playfair Display', Georgia, serif;
+    --sans:       'Barlow', system-ui, sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: var(--sans);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CURSOR ──────────────────────────── */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    mix-blend-mode: difference;
+    transition: transform 0.12s ease;
+  }
+  .cursor.hover { transform: scale(3); }
+
+  /* ── NOISE TEXTURE ───────────────────── */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 999; opacity: 0.5;
+  }
+
+  /* ── SCROLL REVEAL ───────────────────── */
+  .reveal {
+    opacity: 0; transform: translateY(36px);
+    transition: opacity 0.85s cubic-bezier(0.22,1,0.36,1), transform 0.85s cubic-bezier(0.22,1,0.36,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ════════════════════════════════════════
+     MASTHEAD
+  ════════════════════════════════════════ */
+  .masthead {
+    background: var(--navy);
+    padding: 80px 72px 72px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 3px solid var(--gold);
+  }
+
+  .masthead::before {
+    content: 'K';
+    position: absolute;
+    font-family: var(--condensed);
+    font-size: 560px; font-weight: 900;
+    color: rgba(200,151,58,0.04);
+    right: -40px; top: 50%;
+    transform: translateY(-50%);
+    line-height: 1; pointer-events: none;
+    letter-spacing: -0.05em;
+  }
+
+  .masthead-eyebrow {
+    font-family: var(--condensed);
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.28em; text-transform: uppercase;
+    color: rgba(184,212,240,0.8);
+    margin-bottom: 20px;
+    opacity: 0; animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  .masthead-brand {
+    font-family: var(--condensed);
+    font-size: clamp(72px, 12vw, 130px);
+    font-weight: 900; line-height: 0.9;
+    letter-spacing: -0.02em; text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 24px;
+    opacity: 0; animation: fadeUp 0.7s 0.25s ease both;
+  }
+
+  .masthead-rule {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    margin-bottom: 28px;
+    opacity: 0; animation: fadeUp 0.7s 0.4s ease both;
+  }
+
+  .masthead-tagline {
+    font-family: var(--serif);
+    font-size: clamp(18px, 3vw, 26px);
+    font-style: italic; color: var(--gold);
+    opacity: 0; animation: fadeUp 0.7s 0.55s ease both;
+  }
+
+  .masthead-ctas {
+    display: flex; gap: 16px; margin-top: 44px;
+    flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.7s 0.7s ease both;
+  }
+
+  .btn-gold {
+    background: var(--gold); color: var(--black);
+    font-family: var(--condensed); font-size: 13px;
+    font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 14px 36px; border: none; cursor: none;
+    text-decoration: none; display: inline-block;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-gold:hover { background: var(--gold-bright); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(200,151,58,0.3); }
+
+  .btn-outline {
+    background: transparent; color: var(--gold);
+    font-family: var(--condensed); font-size: 13px;
+    font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 14px 36px; border: 1px solid var(--gold-dim);
+    cursor: none; text-decoration: none; display: inline-block;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold-bright); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ════════════════════════════════════════
+     MARQUEE
+  ════════════════════════════════════════ */
+  .marquee-wrap {
+    background: var(--gold);
+    overflow: hidden; padding: 15px 0;
+  }
+  .marquee-track {
+    display: flex; white-space: nowrap;
+    animation: marquee 28s linear infinite;
+  }
+  .marquee-item {
+    font-family: var(--condensed); font-size: 13px;
+    font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--black); padding: 0 28px; flex-shrink: 0;
+  }
+  .marquee-sep { color: rgba(10,8,4,0.3); padding: 0 4px; }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* ════════════════════════════════════════
+     PROBLEM — SPLIT CREAM
+  ════════════════════════════════════════ */
+  .problem {
+    display: grid; grid-template-columns: 1fr 1fr;
+  }
+
+  .problem-left {
+    background: var(--cream);
+    padding: 80px 60px 80px 72px;
+    position: relative;
+  }
+
+  .problem-left::before {
+    content: '?';
+    position: absolute;
+    font-family: var(--condensed); font-size: 320px; font-weight: 900;
+    color: rgba(200,151,58,0.08); top: 20px; left: -20px;
+    line-height: 1; pointer-events: none;
+  }
+
+  .problem-quote {
+    position: relative; z-index: 2;
+    font-family: var(--serif);
+    font-size: clamp(20px, 2.5vw, 30px);
+    font-weight: 700; line-height: 1.35;
+    color: var(--ink); margin-bottom: 28px;
+  }
+
+  .problem-quote em { color: var(--gold-dim); font-style: italic; }
+
+  .problem-attr {
+    font-family: var(--condensed); font-size: 11px;
+    font-weight: 800; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .problem-right {
+    background: var(--cream-dark);
+    border-left: 4px solid var(--gold);
+    padding: 80px 72px 80px 56px;
+  }
+
+  .problem-right p {
+    font-size: 15px; font-weight: 400; line-height: 1.85;
+    color: var(--soft); margin-bottom: 20px;
+  }
+  .problem-right p:last-child { margin-bottom: 0; }
+  .problem-right strong { font-weight: 600; color: var(--ink); }
+
+  .problem-ja {
+    font-size: 13px; font-style: italic;
+    color: var(--gray); line-height: 1.9;
+    border-left: 2px solid var(--gold-lt);
+    padding-left: 16px; margin-top: 8px;
+  }
+
+  /* ════════════════════════════════════════
+     NUMBERED BLOCKS
+  ════════════════════════════════════════ */
+  .blocks-wrap { background: var(--black); }
+
+  .num-block {
+    display: grid; grid-template-columns: 100px 1fr;
+    border-bottom: 1px solid rgba(200,151,58,0.08);
+    transition: background 0.3s;
+  }
+  .num-block:hover { background: rgba(200,151,58,0.03); }
+  .num-block:nth-child(even) { background: #111009; }
+  .num-block:nth-child(even):hover { background: #161208; }
+
+  .num-col {
+    padding: 48px 0 48px 40px;
+    display: flex; align-items: flex-start;
+    border-right: 1px solid rgba(200,151,58,0.15);
+  }
+
+  .num-digit {
+    font-family: var(--serif); font-size: 52px;
+    font-weight: 900; font-style: italic;
+    color: var(--gold); line-height: 1;
+    transition: transform 0.3s;
+  }
+  .num-block:hover .num-digit { transform: scale(1.1); }
+
+  .num-body {
+    padding: 48px 60px 48px 48px;
+  }
+
+  .num-label {
+    font-family: var(--condensed); font-size: 11px;
+    font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .num-label span { color: var(--gold-dim); font-weight: 400; }
+
+  .num-en {
+    font-family: var(--serif); font-size: clamp(17px, 2vw, 22px);
+    color: var(--white); line-height: 1.55; margin-bottom: 12px;
+  }
+
+  .num-ja {
+    font-size: 13px; font-style: italic;
+    color: var(--gray); line-height: 1.9;
+    border-left: 2px solid rgba(200,151,58,0.25);
+    padding-left: 14px;
+  }
+
+  /* ════════════════════════════════════════
+     OUTCOMES — GOLD SECTION
+  ════════════════════════════════════════ */
+  .outcomes { background: var(--gold); padding: 80px 72px; }
+
+  .outcomes-header { margin-bottom: 52px; }
+
+  .outcomes-eyebrow {
+    font-family: var(--condensed); font-size: 11px;
+    font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase;
+    color: rgba(10,8,4,0.45); margin-bottom: 12px;
+  }
+
+  .outcomes-title {
+    font-family: var(--condensed);
+    font-size: clamp(40px, 6vw, 68px);
+    font-weight: 900; text-transform: uppercase;
+    letter-spacing: -0.02em; line-height: 0.95;
+    color: var(--black);
+  }
+
+  .outcomes-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+  }
+
+  .outcome-card {
+    background: rgba(10,8,4,0.07);
+    padding: 36px 32px;
+    border-top: 2px solid rgba(10,8,4,0.12);
+    transition: background 0.2s, border-color 0.2s;
+    cursor: none;
+  }
+  .outcome-card:hover { background: rgba(10,8,4,0.16); border-color: rgba(10,8,4,0.3); }
+
+  .outcome-arrow {
+    font-family: var(--condensed); font-size: 24px;
+    font-weight: 900; color: var(--black); opacity: 0.45;
+    margin-bottom: 12px; display: block;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .outcome-card:hover .outcome-arrow { opacity: 0.9; transform: translateX(4px); }
+
+  .outcome-en {
+    font-family: var(--serif); font-size: 18px;
+    font-weight: 700; color: var(--black);
+    line-height: 1.35; margin-bottom: 6px;
+  }
+  .outcome-ja {
+    font-size: 12px; color: rgba(26,22,16,0.6);
+    line-height: 1.7;
+  }
+
+  /* ════════════════════════════════════════
+     PILOT
+  ════════════════════════════════════════ */
+  .pilot { background: var(--ink-deep); padding: 80px 72px; }
+
+  .pilot-label {
+    font-family: var(--condensed); font-size: 11px;
+    font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 32px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .pilot-label::after {
+    content: ''; flex: 1; height: 1px;
+    background: rgba(200,151,58,0.2); max-width: 120px;
+  }
+
+  .pilot-box {
+    background: #1A1610;
+    border: 1px solid rgba(200,151,58,0.15);
+    border-left: 4px solid var(--gold);
+    padding: 48px 52px;
+    max-width: 760px;
+    position: relative; overflow: hidden;
+  }
+
+  .pilot-box::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 24px,
+      rgba(200,151,58,0.015) 24px,
+      rgba(200,151,58,0.015) 25px
+    );
+    pointer-events: none;
+  }
+
+  .pilot-badge {
+    display: inline-block;
+    background: var(--gold); color: var(--black);
+    font-family: var(--condensed); font-size: 10px;
+    font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 5px 14px; margin-bottom: 20px;
+  }
+
+  .pilot-en {
+    font-family: var(--serif); font-size: clamp(18px, 2.5vw, 26px);
+    color: var(--white); line-height: 1.5; margin-bottom: 16px;
+  }
+
+  .pilot-ja {
+    font-size: 14px; color: var(--gray);
+    font-style: italic; line-height: 1.9;
+  }
+
+  .pilot-stat-row {
+    display: flex; gap: 48px; margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(200,151,58,0.12);
+    flex-wrap: wrap;
+  }
+
+  .pilot-stat strong {
+    display: block; font-family: var(--condensed);
+    font-size: 40px; font-weight: 900; color: var(--gold);
+    line-height: 1;
+  }
+  .pilot-stat span {
+    font-size: 12px; color: var(--gray); margin-top: 4px;
+    font-weight: 300; letter-spacing: 0.05em;
+  }
+
+  /* ════════════════════════════════════════
+     FINAL CTA
+  ════════════════════════════════════════ */
+  .final-cta {
+    background: var(--navy);
+    padding: 120px 72px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+
+  .final-cta::before {
+    content: 'KAIKA';
+    position: absolute;
+    font-family: var(--condensed); font-size: 20vw; font-weight: 900;
+    color: rgba(200,151,58,0.04); top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    white-space: nowrap; pointer-events: none;
+    letter-spacing: -0.02em;
+  }
+
+  .cta-label {
+    font-family: var(--condensed); font-size: 12px;
+    font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 24px;
+  }
+
+  .cta-h1 {
+    font-family: var(--condensed);
+    font-size: clamp(52px, 9vw, 108px);
+    font-weight: 900; text-transform: uppercase;
+    letter-spacing: -0.02em; line-height: 0.92;
+    color: var(--white); margin-bottom: 4px;
+  }
+  .cta-h1 span {
+    display: block; color: var(--gold);
+    font-family: var(--serif); font-style: italic;
+    font-weight: 700; text-transform: none;
+  }
+
+  .cta-sub {
+    font-size: 16px; font-weight: 300;
+    color: var(--gray); max-width: 500px;
+    margin: 32px auto 52px; line-height: 1.75;
+  }
+
+  .cta-btn-wrap { position: relative; z-index: 2; }
+
+  .btn-xl {
+    background: var(--gold); color: var(--black);
+    font-family: var(--condensed); font-size: 15px;
+    font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase;
+    padding: 20px 64px; border: none; cursor: none;
+    display: inline-block; text-decoration: none;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-xl:hover {
+    background: var(--gold-bright); transform: translateY(-3px);
+    box-shadow: 0 24px 60px rgba(200,151,58,0.3);
+  }
+
+  /* ════════════════════════════════════════
+     FOOTER
+  ════════════════════════════════════════ */
+  footer {
+    background: var(--ink);
+    border-top: 1px solid rgba(200,151,58,0.15);
+    padding: 36px 72px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+  }
+
+  .footer-brand {
+    font-family: var(--condensed); font-size: 15px;
+    font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .footer-copy { font-size: 12px; color: var(--gray); font-weight: 300; }
+
+  /* ════════════════════════════════════════
+     RESPONSIVE
+  ════════════════════════════════════════ */
+  @media (max-width: 860px) {
+    .masthead { padding: 60px 28px; }
+    .problem { grid-template-columns: 1fr; }
+    .problem-right { border-left: none; border-top: 4px solid var(--gold); padding: 60px 28px; }
+    .problem-left { padding: 60px 28px; }
+    .num-block { grid-template-columns: 72px 1fr; }
+    .num-body { padding: 36px 28px 36px 32px; }
+    .outcomes { padding: 60px 28px; }
+    .outcomes-grid { grid-template-columns: 1fr; gap: 2px; }
+    .pilot { padding: 60px 28px; }
+    .pilot-box { padding: 36px 28px; }
+    .final-cta { padding: 80px 28px; }
+    footer { padding: 28px; flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- ══ MASTHEAD ═══════════════════════════════════════════════ -->
+<header class="masthead">
+  <div class="masthead-eyebrow">Employee Experience Intelligence · AI-Driven Insights · Japan-First</div>
+  <h1 class="masthead-brand">Kaika AI</h1>
+  <div class="masthead-rule"></div>
+  <p class="masthead-tagline">Transforming the way Japan understands its people.</p>
+  <div class="masthead-ctas">
+    <a href="#pilot" class="btn-gold">Start a Pilot</a>
+    <a href="#solution" class="btn-outline">See How It Works</a>
+  </div>
+</header>
+
+<!-- ══ MARQUEE ════════════════════════════════════════════════ -->
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="marquee-item">AI-Driven Insights</span><span class="marquee-item marquee-sep">◆</span>
+    <span class="marquee-item">Reduce Turnover</span><span class="marquee-item marquee-sep">◆</span>
+    <span class="marquee-item">Boost Engagement</span><span class="marquee-item marquee-sep">◆</span>
+    <span class="marquee-item">2–4 Week Pilot</span><span class="marquee-item marquee-sep">◆</span>
+    <span class="marquee-item">Japan-Native</span><span class="marquee-item marquee-sep">◆</span>
+    <span class="marquee-item">Structured Insights</span><span class="marquee-item marquee-sep">◆</span>
+    <span class="marquee-item">Tatemae / Honne</span><span class="marquee-item marquee-sep">◆</span>
+    <span class="marquee-item">Bilingual Intelligence</span><span class="marquee-item marquee-sep">◆</span>
+    <!-- duplicate for seamless loop -->
+    <span class="marquee-item">AI-Driven Insights</span><span class="marquee-item marquee-sep">◆</span>
+    <span class="marquee-item">Reduce Turnover</span><span class="marquee-item marquee-sep">◆</span>
+    <span class="marquee-item">Boost Engagement</span><span class="marquee-item marquee-sep">◆</span>
+    <span class="marquee-item">2–4 Week Pilot</span><span class="marquee-item marquee-sep">◆</span>
+    <span class="marquee-item">Japan-Native</span><span class="marquee-item marquee-sep">◆</span>
+    <span class="marquee-item">Structured Insights</span><span class="marquee-item marquee-sep">◆</span>
+    <span class="marquee-item">Tatemae / Honne</span><span class="marquee-item marquee-sep">◆</span>
+    <span class="marquee-item">Bilingual Intelligence</span><span class="marquee-item marquee-sep">◆</span>
+  </div>
+</div>
+
+<!-- ══ PROBLEM ════════════════════════════════════════════════ -->
+<section class="problem">
+  <div class="problem-left reveal">
+    <blockquote class="problem-quote">
+      "Working harder than ever — yet the real reason people leave stays <em>completely invisible.</em>"
+    </blockquote>
+    <p class="problem-attr">Sound familiar? You're not alone.</p>
+  </div>
+  <div class="problem-right reveal" style="transition-delay: 0.15s">
+    <p>Many organizations in Japan struggle with <strong>employee disengagement, hidden dissatisfaction, and increasing turnover</strong> — and the root causes remain buried beneath silence and social norms.</p>
+    <p>This leads to <strong>reduced productivity, higher hiring costs, and organizational instability</strong> that compounds year over year.</p>
+    <p class="problem-ja">日本企業の多くは、従業員のエンゲージメント低下、見えにくい不満、そして離職率の増加という課題に直面しています。これにより、生産性の低下、採用コストの増加、そして組織の不安定化が引き起こされます。</p>
+  </div>
+</section>
+
+<!-- ══ NUMBERED BLOCKS ════════════════════════════════════════ -->
+<div class="blocks-wrap" id="solution">
+
+  <div class="num-block reveal">
+    <div class="num-col"><div class="num-digit">01</div></div>
+    <div class="num-body">
+      <div class="num-label">The Problem <span>· 課題</span></div>
+      <p class="num-en">Many organizations in Japan struggle with employee disengagement, hidden dissatisfaction, and increasing turnover.</p>
+      <p class="num-ja">日本企業の多くは、従業員のエンゲージメント低下、見えにくい不満、そして離職率の増加という課題に直面しています。</p>
+    </div>
+  </div>
+
+  <div class="num-block reveal" style="transition-delay:0.1s">
+    <div class="num-col"><div class="num-digit">02</div></div>
+    <div class="num-body">
+      <div class="num-label">The Cost <span>· 課題の影響</span></div>
+      <p class="num-en">This leads to reduced productivity, higher hiring costs, and organizational instability — yet the root causes remain invisible.</p>
+      <p class="num-ja">これにより、生産性の低下、採用コストの増加、そして組織の不安定化が引き起こされます。</p>
+    </div>
+  </div>
+
+  <div class="num-block reveal" style="transition-delay:0.2s">
+    <div class="num-col"><div class="num-digit">03</div></div>
+    <div class="num-body">
+      <div class="num-label">Our Solution <span>· ソリューション</span></div>
+      <p class="num-en">Kaika AI provides structured insights into employee experience using AI-driven analysis — giving leaders clarity where guesswork once lived.</p>
+      <p class="num-ja">Kaika AIは、AIによる分析を通じて、従業員体験に関する構造化されたインサイトを提供します。</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ OUTCOMES ════════════════════════════════════════════════ -->
+<section class="outcomes">
+  <div class="outcomes-header reveal">
+    <div class="outcomes-eyebrow">Business Outcomes · ビジネス成果</div>
+    <h2 class="outcomes-title">What You'll<br>Walk Away With</h2>
+  </div>
+  <div class="outcomes-grid">
+    <div class="outcome-card reveal" style="transition-delay:0.05s">
+      <span class="outcome-arrow">→</span>
+      <div class="outcome-en">Improve Retention</div>
+      <div class="outcome-ja">離職率の改善</div>
+    </div>
+    <div class="outcome-card reveal" style="transition-delay:0.12s">
+      <span class="outcome-arrow">→</span>
+      <div class="outcome-en">Increase Engagement</div>
+      <div class="outcome-ja">エンゲージメント向上</div>
+    </div>
+    <div class="outcome-card reveal" style="transition-delay:0.19s">
+      <span class="outcome-arrow">→</span>
+      <div class="outcome-en">Better Management Decisions</div>
+      <div class="outcome-ja">より良いマネジメント意思決定</div>
+    </div>
+    <div class="outcome-card reveal" style="transition-delay:0.26s">
+      <span class="outcome-arrow">→</span>
+      <div class="outcome-en">Surface Hidden Dissatisfaction</div>
+      <div class="outcome-ja">見えにくい不満の可視化</div>
+    </div>
+    <div class="outcome-card reveal" style="transition-delay:0.33s">
+      <span class="outcome-arrow">→</span>
+      <div class="outcome-en">Reduce Hiring Costs</div>
+      <div class="outcome-ja">採用コストの削減</div>
+    </div>
+    <div class="outcome-card reveal" style="transition-delay:0.4s">
+      <span class="outcome-arrow">→</span>
+      <div class="outcome-en">Unlock Organizational Stability</div>
+      <div class="outcome-ja">組織の安定化</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PILOT ══════════════════════════════════════════════════ -->
+<section class="pilot" id="pilot">
+  <div class="pilot-label reveal">How We Start · 導入ステップ</div>
+  <div class="pilot-box reveal" style="transition-delay:0.15s">
+    <div class="pilot-badge">Pilot Program</div>
+    <p class="pilot-en">We start with small pilot programs (2–4 weeks) to validate impact before any full commitment.</p>
+    <p class="pilot-ja">まずは2〜4週間の小規模なパイロットプログラムから開始し、効果を検証します。</p>
+    <div class="pilot-stat-row">
+      <div class="pilot-stat">
+        <strong>2–4</strong>
+        <span>Weeks to first insights</span>
+      </div>
+      <div class="pilot-stat">
+        <strong>10+</strong>
+        <span>Employees minimum</span>
+      </div>
+      <div class="pilot-stat">
+        <strong>Zero</strong>
+        <span>Long-term commitment required</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FINAL CTA ══════════════════════════════════════════════ -->
+<section class="final-cta">
+  <p class="cta-label reveal">Your Next Step Starts Here</p>
+  <h2 class="cta-h1 reveal">
+    Stop Guessing.
+    <span>Start Listening.</span>
+  </h2>
+  <p class="cta-sub reveal">The impact you were meant to make is on the other side of understanding your people. Start with a no-risk 4-week pilot.</p>
+  <div class="cta-btn-wrap reveal">
+    <a href="#pilot" class="btn-xl">Launch Your Pilot Today →</a>
+  </div>
+</section>
+
+<!-- ══ FOOTER ═════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-brand">Kaika AI</div>
+  <div class="footer-copy">© 2025 Kaika AI · Employee Experience Intelligence · Japan-First</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const interactables = document.querySelectorAll('a, button, .outcome-card, .num-block');
+
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = (e.clientX - 5) + 'px';
+    cursor.style.top  = (e.clientY - 5) + 'px';
+  });
+
+  interactables.forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
